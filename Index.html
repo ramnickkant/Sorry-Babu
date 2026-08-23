@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I'm Sorry 🥺</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #ffe4e1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 380px;
+            max-width: 90vw;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .panda-img {
+            width: 180px;
+            height: 180px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #d63384;
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+            min-height: 2.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sub-text {
+            color: #6c757d;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            min-height: 1.5rem;
+            font-weight: 500;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            min-width: 100px;
+        }
+
+        .btn-yes {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-yes:hover {
+            background-color: #218838;
+        }
+
+        .btn-no {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .tracker-text {
+            font-size: 0.9rem;
+            color: #6c757d;
+            font-weight: 600;
+            background: #f8f9fa;
+            padding: 6px 12px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .spawned-yes {
+            position: absolute;
+            z-index: 15;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="mainCard">
+        <img class="panda-img" id="pandaGif" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3h5c3h2MWJ4eHNid2c1MWxidTNjcTlibWV0ODUza3kyeHk3MjhmeCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/L952GQ8KIO1a3TO4x2/giphy.gif" alt="Crying Bear Cartoon">
+        <h2 id="mainHeading">I'm Sorry! 🥺</h2>
+        <p class="sub-text" id="subText">Please forgive me Meri Bubu Rani🥹</p>
+        
+        <div class="btn-container">
+            <button class="btn btn-yes" id="yesBtn" onclick="forgive()">Yes</button>
+            <button class="btn btn-no" id="noBtn">No</button>
+        </div>
+
+        <div class="tracker-text" id="tracker">
+            Times you said No: <span id="noCount" style="color: #dc3545;">0</span>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const noCountSpan = document.getElementById('noCount');
+        const pandaGif = document.getElementById('pandaGif');
+        const mainHeading = document.getElementById('mainHeading');
+        const subText = document.getElementById('subText');
+        
+        let count = 0;
+        let yesScale = 1;
+
+        // Working GIF URLs
+        const sadGifs = [
+            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3h5c3h2MWJ4eHNid2c1MWxidTNjcTlibWV0ODUza3kyeHk3MjhmeCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/L952GQ8KIO1a3TO4x2/giphy.gif",
+            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOWd3aDlzYXlycjAybjRwOHMzaGtzMWpueDZid2psMWtyaGZnZ3F4NyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/d22UJ47yvGDXdbq0/giphy.gif",
+            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYnJidnlxeWplbmMyeG0waXlvdXp0eWRpY3AxcHZnb3U1ejllZmJ4dyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ROF8OQvDmxytW/giphy.gif",
+            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaG13NW9mbDRxOW01OWJ0NmxreGNyYzA2cDRpd2llZTFldmNhbXJ4ZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/K6vh5eCXy32g0/giphy.gif"
+        ];
+
+        const happyGif = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3hsbHRlYnN4N3lvdmtlYmlnbjVwZXAwMThkYWgwb3dwZ3RwNXJ6OCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/G62E73L0lC2U5xA6zW/giphy.gif";
+
+        const customPhrases = [
+            { heading: "Iss tarah humara imtehan na lejiye🥹,", sub: "Aise khafa hone ki waja toh bata di jiye😢," },
+            { heading: "Kar do maaf agar koi bhool hoi humse❤️,", sub: "Aise baat na kar ke humein saza na di jiye😗." },
+            { heading: "Please, Babu? 😭", sub: "Are you sure? Think about it..." },
+            { heading: "Pretty please? 🥺", sub: "🥹🥹🥹" },
+            { heading: "I will buy you food! 🍕", sub: "Your favorite meal, on me!" },
+            { heading: "Still no?! 😲", sub: "😢." },
+            { heading: "Please Khafa Nah Raho Mujseh", sub: "😢." },
+            { heading: "Im Sorry Babu", sub: "Please Maaf Kardo😭" },
+        ];
+
+        function handleNoSelection() {
+            count++;
+            noCountSpan.innerText = count;
+
+            const gifIndex = count % sadGifs.length;
+            pandaGif.src = sadGifs[gifIndex];
+
+            const phraseIndex = Math.min(count - 1, customPhrases.length - 1);
+            mainHeading.innerText = customPhrases[phraseIndex].heading;
+            subText.innerText = customPhrases[phraseIndex].sub;
+
+            // Cap the scale growth slightly to prevent clipping out of screen
+            if (yesScale < 2.5) {
+                yesScale += 0.12;
+                yesBtn.style.transform = `scale(${yesScale})`;
+            }
+
+            spawnYesButton();
+        }
+
+        function spawnYesButton() {
+            const newYes = document.createElement('button');
+            newYes.innerText = 'Yes';
+            newYes.className = 'btn btn-yes spawned-yes';
+            newYes.onclick = forgive;
+
+            // Safe screen margins
+            const padding = 80;
+            const randomX = Math.floor(Math.random() * (window.innerWidth - padding * 2)) + padding / 2;
+            const randomY = Math.floor(Math.random() * (window.innerHeight - padding * 2)) + padding / 2;
+
+            newYes.style.left = `${randomX}px`;
+            newYes.style.top = `${randomY}px`;
+
+            document.body.appendChild(newYes);
+        }
+
+        noBtn.addEventListener('mouseenter', handleNoSelection);
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            handleNoSelection();
+        });
+
+        function forgive() {
+            document.querySelectorAll('.spawned-yes').forEach(btn => btn.remove());
+            
+            const card = document.getElementById('mainCard');
+            card.innerHTML = `
+                <img class="panda-img" src="${happyGif}" alt="Happy Hug Cartoon">
+                <h2 style="color: #28a745;">Yay! Forgiven! ❤️</h2>
+                <p style="color: #6c757d; font-weight: 500; margin-bottom: 10px;">
+                    I said sorry <strong>${count}</strong> times and will make up for it when I'm back! 🙃 
+                </p>
+                <p style="color: #a0a0a0; font-size: 0.85rem;">I love you tons!</p>
+            `;
+        }
+    </script>
+</body>
+</html>
